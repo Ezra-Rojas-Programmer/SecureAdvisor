@@ -11,14 +11,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import Enum
 
-# ---------------------------------------------------------------------------
-# TODO 1: paste your data model from Lab 6.
-#   - class Label(str, Enum): BENIGN / SUSPICIOUS / MALICIOUS / UNKNOWN
-#   - @dataclass class Triage: line, label, severity, reason
-#   - class InvalidLogLine(ValueError)
-#   - def clean_line(line, max_len=2000) -> str
-# ---------------------------------------------------------------------------
-
 from dataclasses import dataclass
 from enum import Enum
 import json
@@ -46,13 +38,6 @@ def clean_line(line, max_len: int = 2000) -> str:
     if not line:
         raise InvalidLogLine("empty log line")
     return line[:max_len]
-# ---------------------------------------------------------------------------
-# TODO 2: paste your prompt + parsing from Lab 6.
-#   - def build_prompt(line, hardened=True) -> str   (with the injection guard)
-#   - def extract_json(text) -> dict
-#   - def triage_log(line, asker, hardened=True) -> Triage
-#     NOTE: triage_log takes `asker` (a function) so it can be tested offline.
-# ---------------------------------------------------------------------------
 
 def build_prompt(line: str, hardened: bool = False) -> str:
     guard = ""
@@ -92,12 +77,6 @@ def triage_log(line: str, asker=None, hardened: bool = True) -> Triage:
     except Exception:
         label, severity, reason = Label.UNKNOWN, 0, text.strip()[:200]
     return Triage(line=line, label=label, severity=severity, reason=reason)
-# ---------------------------------------------------------------------------
-# TODO 3: paste your batch code from Lab 6, adapted to take `asker`.
-#   - def triage_one_safe(line, asker) -> Triage
-#   - def triage_batch(lines, asker, max_workers=4) -> list[Triage]
-#   - def generate_rule(findings, asker, fmt="sigma") -> str
-# ---------------------------------------------------------------------------
 
 def triage_one_safe(line, asker) -> Triage:
     try:
@@ -123,7 +102,7 @@ def generate_rule(findings, asker, fmt="sigma"):
     return asker(prompt)
 
 # ---------------------------------------------------------------------------
-# GIVEN: file input / output helpers
+# file input / output helpers
 # ---------------------------------------------------------------------------
 
 def read_log_lines(path, limit: int = 200):
@@ -147,7 +126,7 @@ def write_json(results, path) -> None:
             f, indent=2,
         )
 # ---------------------------------------------------------------------------
-# GIVEN: connect to the model server (key comes from the environment)
+# connect to the model server (key comes from the environment)
 # ---------------------------------------------------------------------------
 
 def make_asker(base_url=None, api_key=None, model=None):
@@ -175,15 +154,6 @@ def make_asker(base_url=None, api_key=None, model=None):
                 time.sleep(1.5 * (attempt + 1))
 
     return asker, model
-# ---------------------------------------------------------------------------
-# TODO 4: build the command-line interface.
-#   Use argparse. Add at least:
-#     --input/-i (required), --output/-o, --json, --limit, --max-workers,
-#     --rule {none,sigma,iptables,regex}, --rule-out
-#   In main(): make the asker, read the lines, run triage_batch, print a
-#   Counter summary, write the CSV (and JSON), and write a rule if requested.
-#   Keep the `asker=None` parameter so tests can inject a fake model.
-# ---------------------------------------------------------------------------
 
 def build_parser():
     p = argparse.ArgumentParser(prog="logtriage", description="AI-powered security log triage.")
