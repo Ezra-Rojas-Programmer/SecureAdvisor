@@ -1,6 +1,7 @@
 # Demo
-
-A short walkthrough of the tool running end to end.
+Secure Advisor is a command-line utility which utilizes the Qwen language model for the classification of security logs as being either normal,
+suspicious or malicious and can create a detection rule based on the selected log files. The next steps in improving this would be adding the
+ability to display progress output and validate Sigma rules. The following is a short demonstration of the tool running all the way.
 
 ## Record a short demo (2 to 3 minutes)
 Show these steps on screen (a screen recording, or a few clear screenshots):
